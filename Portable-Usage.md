@@ -51,7 +51,7 @@ chmod +x /media/usb/homeshell/homeshell-linux
 
 ```
 USB Drive/
-├── homeshell-linux              # The binary (~12MB)
+├── homeshell-linux              # The binary (see size stats)
 ├── .homeshell/
 │   ├── config.json              # Your configuration
 │   ├── history                  # Command history

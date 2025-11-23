@@ -7,6 +7,7 @@ Complete reference for all Homeshell built-in commands.
 - [Filesystem](#filesystem-commands)
 - [Archives](#archive-commands)
 - [Text Editing](#text-editing)
+- [Pipes and Pagers](#pipes-and-pagers)
 - [Encrypted Storage](#encrypted-storage-commands)
 - [System Information](#system-information-commands)
 - [Process Management](#process-management)
@@ -87,6 +88,28 @@ Display file contents.
 ```bash
 cat myfile.txt
 cat /secure/document.txt
+```
+
+### `grep [options] <pattern> [files]`
+Search for patterns in files.
+
+**Options:**
+- `-i`, `--ignore-case` - Case-insensitive search
+- `-r`, `--recursive` - Search directories recursively
+- `-n`, `--line-number` - Show line numbers
+- `-H`, `--with-filename` - Show filename for each match
+- `-h`, `--no-filename` - Hide filename prefix
+- `--color` - Highlight matches
+- `--help` - Show help
+
+**Examples:**
+```bash
+grep "error" log.txt          # Basic search
+grep -i "warning" *.log       # Case-insensitive
+grep -r "TODO" src/           # Recursive search
+grep -rn "bug" .              # With line numbers
+cat file.txt | grep "pattern" # Pipe input
+grep -i "error" /secure/logs  # In encrypted storage
 ```
 
 ### `chmod <mode> <file>`
@@ -250,6 +273,50 @@ Interactive text editor (nano-style).
 edit myfile.txt
 edit /secure/notes.txt
 ```
+
+## Pipes and Pagers
+
+### `tail [options] <file>`
+Display the last part of files.
+
+**Options:**
+- `-n <num>` - Show last N lines (default: 10)
+- `-f` - Follow mode: output appended data as file grows
+- `--help` - Show help
+
+**Examples:**
+```bash
+tail file.txt              # Last 10 lines
+tail -n 20 file.txt        # Last 20 lines
+tail -f /var/log/syslog    # Follow log file
+tail -n 50 -f app.log      # Last 50 lines, then follow
+cat file.txt | tail -n 5   # Piped input
+```
+
+### `less [file]`
+File pager for viewing files one screen at a time.
+
+**Keyboard Controls:**
+- `Space`, `PageDown`, `f` - Next page
+- `b`, `PageUp` - Previous page
+- `↓`, `j` - Down one line
+- `↑`, `k` - Up one line
+- `g`, `Home` - Go to beginning
+- `G`, `End` - Go to end
+- `q` - Quit
+- `h` - Help
+
+**Examples:**
+```bash
+less largefile.txt       # View file
+cat file.txt | less      # Pipe input
+ls -l | less             # Page command output
+tail -f app.log | less   # View followed log with pager
+```
+
+### Pipe Operator (`|`)
+
+Connect commands to create powerful data processing pipelines. See the [Pipes](#pipes) section below for detailed documentation.
 
 ## Encrypted Storage Commands
 
@@ -475,6 +542,74 @@ ls >> files.txt
 command 2> errors.log
 command &> output.log
 ```
+
+## Pipes
+
+Connect multiple commands using the pipe operator (`|`). The output (stdout) of one command becomes the input (stdin) of the next.
+
+**Syntax:**
+```bash
+command1 | command2 | command3
+```
+
+**How it works:**
+- Each command's stdout is connected to the next command's stdin
+- Commands run in parallel (as subprocesses)
+- Supports both built-in commands and external executables
+- Can chain multiple commands together
+
+**Examples:**
+
+**Basic pipes:**
+```bash
+# View last 20 lines with pager
+cat file.txt | tail -n 20 | less
+
+# List and page output
+ls -l | less
+
+# Find and count
+find . -name "*.cpp" | wc -l
+```
+
+**With text processing:**
+```bash
+# Filter and view
+cat log.txt | grep ERROR | less
+
+# Sort and display last 10
+ls -l | sort -k5 -n | tail -n 10
+
+# Count specific files
+find . -name "*.txt" | wc -l
+```
+
+**With encrypted storage:**
+```bash
+# View encrypted file
+cat /secure/document.txt | less
+
+# Search encrypted logs
+cat /secure/app.log | grep "error" | tail -n 50
+```
+
+**Complex pipelines:**
+```bash
+# Multi-stage filtering
+cat data.txt | grep pattern | sort | uniq | tail -n 20
+
+# Search, filter, and page
+find . -type f | grep ".cpp" | sort | less
+
+# Log analysis
+tail -f /var/log/syslog | grep "error"
+```
+
+**Notes:**
+- Built-in commands automatically handle stdin when piped
+- External commands (grep, sort, wc, etc.) work seamlessly
+- Colors are disabled when piping to maintain clean output
+- Use Ctrl+C to interrupt pipeline execution
 
 ## External Executables
 

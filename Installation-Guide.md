@@ -100,7 +100,7 @@ make -j$(nproc)
 ```bash
 # Check the binary
 ls -lh homeshell-linux
-# Should show ~12MB statically-linked binary
+# Should show statically-linked binary (check size stats page for current size)
 
 # Verify dependencies (should only show libc and libm)
 ldd homeshell-linux
@@ -131,7 +131,7 @@ make -j$(nproc)
 - ✅ USB drive ready
 
 **Disadvantages:**
-- ⚠️ Larger binary size (~12MB vs ~2MB)
+- ⚠️ Larger binary size (static vs dynamic linking - [see size comparison](https://fairlight1337.github.io/homeshell/stats/))
 - ⚠️ Slower compilation
 
 **Dynamic Linking (For Development):**

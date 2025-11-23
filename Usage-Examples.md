@@ -536,6 +536,125 @@ homeshell> history
 - ↑/↓ arrow keys for navigation
 - Automatically saves on exit
 
+## Using Pipes and Pagers
+
+### Viewing Large Files
+
+```bash
+# Page through a large file
+homeshell> less README.md
+
+# View last 50 lines
+homeshell> tail -n 50 largefile.txt
+
+# Last 20 lines with pager
+homeshell> tail -n 20 file.txt | less
+```
+
+### Log File Monitoring
+
+```bash
+# Follow a log file in real-time
+homeshell> tail -f /var/log/syslog
+
+# Filter and follow
+homeshell> tail -f app.log | grep ERROR
+
+# Last 100 lines, then follow
+homeshell> tail -n 100 -f application.log
+```
+
+### Combining Commands with Pipes
+
+```bash
+# List files and page the output
+homeshell> ls -l | less
+
+# Find files and view results
+homeshell> find . -name "*.cpp" | less
+
+# Search and display last 10 matches
+homeshell> cat file.txt | grep pattern | tail -n 10
+
+# Directory tree with pager
+homeshell> tree | less
+
+# Count lines in C++ files
+homeshell> find . -name "*.cpp" | wc -l
+
+# Sort files by name and view
+homeshell> ls -1 | sort | less
+```
+
+### Working with Encrypted Storage
+
+```bash
+# Page encrypted document
+homeshell> less /secure/document.txt
+
+# View last entries in encrypted log
+homeshell> tail -n 50 /secure/application.log
+
+# Search encrypted files
+homeshell> cat /secure/data.txt | grep "keyword" | less
+
+# Monitor encrypted log
+homeshell> tail -f /secure/app.log
+```
+
+### Text Processing Pipelines
+
+```bash
+# Filter, sort, and display unique entries
+homeshell> cat data.txt | grep ERROR | sort | uniq | less
+
+# Search for errors in log files
+homeshell> grep -i "error" application.log
+
+# Recursive search in source code
+homeshell> grep -rn "TODO" src/
+
+# Case-insensitive recursive search
+homeshell> grep -ri "bug" .
+
+# Search with line numbers
+homeshell> grep -n "function" script.py
+
+# Filter command output
+homeshell> ls -l | grep "\.cpp"
+
+# Complex pipeline with grep
+homeshell> cat log.txt | grep WARNING | tail -n 50 | less
+
+# Find and grep combination
+homeshell> find . -name "*.log" | grep "error"
+
+# Multiple file search
+homeshell> grep "import" *.py
+
+# Search in encrypted storage
+homeshell> grep -r "password" /secure/
+```
+
+### System Administration
+
+```bash
+# View system info with pager
+homeshell> sysinfo | less
+
+# Monitor processes and page
+homeshell> top | less
+
+# USB devices with pager
+homeshell> lsusb | less
+
+# Find large files
+homeshell> find . -type f -size +1M | less
+
+# Log analysis
+homeshell> tail -n 1000 /var/log/syslog | grep error | less
+```
+
 ## Advanced Workflows
 
 ### Portable Development Environment

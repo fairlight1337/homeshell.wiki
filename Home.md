@@ -4,7 +4,7 @@ Welcome to the Homeshell wiki! This documentation provides comprehensive guides,
 
 ## What is Homeshell?
 
-Homeshell is a portable, self-contained command-line toolkit designed to be carried with you on USB drives or portable media. It's a modern C++20 shell with built-in Python interpreter, encrypted storage, and a rich set of system utilities—all in a single ~12MB statically-linked binary.
+Homeshell is a portable, self-contained command-line toolkit designed to be carried with you on USB drives or portable media. It's a modern C++20 shell with built-in Python interpreter, encrypted storage, and a rich set of system utilities—all in a single statically-linked binary ([size stats](https://fairlight1337.github.io/homeshell/stats/)).
 
 ## Getting Started
 
@@ -67,6 +67,14 @@ Homeshell is a portable, self-contained command-line toolkit designed to be carr
 - **Pattern Matching** - Wildcard and regex pattern support
 - **Case-Sensitive Options** - Flexible search modes
 - **Custom Paths** - Index specific directories
+
+### 🔗 Pipes and Pagers
+- **Pipe Operator (`|`)** - Connect commands with Unix-style pipes
+- **Built-in Pager** - `less` for comfortable file viewing
+- **Log Monitoring** - `tail -f` for following log files in real-time
+- **Command Chaining** - Build powerful pipelines like `cat file | grep pattern | less`
+- **Stdin Support** - All commands work seamlessly in pipelines
+- **Process Management** - Proper subprocess handling and cleanup
 
 ## Documentation Sections
 
