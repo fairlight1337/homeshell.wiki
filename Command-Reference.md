@@ -8,10 +8,12 @@ Complete reference for all Homeshell built-in commands.
 - [Archives](#archive-commands)
 - [Text Editing](#text-editing)
 - [Pipes and Pagers](#pipes-and-pagers)
+- [Text Processing](#text-processing-commands)
 - [Encrypted Storage](#encrypted-storage-commands)
 - [System Information](#system-information-commands)
 - [Process Management](#process-management)
 - [Network](#network-commands)
+- [Security & Hashing](#security--hashing-commands)
 - [Python](#python)
 - [Shell](#shell-commands)
 
@@ -198,6 +200,70 @@ Summary with total (du -sc dir1 dir2):
 - Use `-s` for just the total of each argument
 - Use `-c` to show a grand total when checking multiple paths
 
+### `cp [options] SOURCE... DEST`
+Copy files and directories.
+
+**Options:**
+- `-r, -R` - Copy directories recursively
+- `-v` - Verbose output
+- `--help` - Show help
+
+**Examples:**
+```bash
+cp file.txt backup.txt          # Copy file
+cp file.txt /dest/dir/          # Copy to directory
+cp -r dir1 dir2                 # Copy directory recursively
+cp -v file1 file2 /dest/        # Copy multiple files (verbose)
+```
+
+**Notes:**
+- Without `-r`, directories cannot be copied
+- Destination can be a file or directory
+- Multiple sources require destination to be a directory
+
+### `mv [options] SOURCE... DEST`
+Move or rename files and directories.
+
+**Options:**
+- `-v` - Verbose output
+- `--help` - Show help
+
+**Examples:**
+```bash
+mv old.txt new.txt              # Rename file
+mv file.txt /dest/dir/          # Move file
+mv dir1 dir2                    # Rename/move directory
+mv -v file1 file2 /dest/        # Move multiple files (verbose)
+```
+
+**Notes:**
+- Works with files and directories
+- Can rename or move in one operation
+- Multiple sources require destination to be a directory
+
+### `ln [options] TARGET LINK_NAME`
+Create symbolic and hard links.
+
+**Options:**
+- `-s` - Create symbolic link (default is hard link)
+- `-f` - Force overwrite existing files
+- `-v` - Verbose output
+- `--help` - Show help
+
+**Examples:**
+```bash
+ln file.txt link.txt            # Create hard link
+ln -s file.txt symlink.txt      # Create symbolic link
+ln -s /path/to/file link        # Symlink with absolute path
+ln -sf new.txt existing.txt     # Force replace existing link
+```
+
+**Notes:**
+- Hard links require target to exist and be a file
+- Symbolic links can point to nonexistent targets
+- Symbolic links can point to directories
+- Hard links to directories are not allowed
+
 ### `cat <file>`
 Display file contents.
 
@@ -206,6 +272,55 @@ Display file contents.
 cat myfile.txt
 cat /secure/document.txt
 ```
+
+### `head [options] [file]`
+Output the first part of files (default 10 lines).
+
+**Options:**
+- `-n N`, `--lines=N` - Print first N lines
+- `-N` - Short form for -n N
+- `--help` - Show help
+
+**Examples:**
+```bash
+head file.txt         # First 10 lines
+head -n 20 file.txt   # First 20 lines
+head -5 file.txt      # First 5 lines (short form)
+cat file | head       # From stdin
+```
+
+**Notes:**
+- Reads from stdin if no file specified
+- Works with homeshell virtual filesystems
+- Can process multiple files with headers
+
+### `wc [options] [file...]`
+Count lines, words, and bytes in files.
+
+**Options:**
+- `-l, --lines` - Print line count only
+- `-w, --words` - Print word count only
+- `-c, --bytes` - Print byte count only
+- `--help` - Show help
+
+**Examples:**
+```bash
+wc file.txt                  # Show lines, words, bytes
+wc -l file.txt               # Count lines only
+wc -w document.txt           # Count words only
+cat file.txt | wc -l         # Count lines from stdin
+wc *.txt                     # Process multiple files
+```
+
+**Output Format:**
+```
+lines words bytes filename
+```
+
+**Notes:**
+- Reads from stdin if no file specified
+- Works with homeshell virtual filesystems
+- Shows totals when processing multiple files
 
 ### `grep [options] <pattern> [files]`
 Search for patterns in files.
@@ -242,24 +357,6 @@ chmod 755 script.sh
 chmod +x executable
 chmod u=rwx,go=rx script.sh
 chmod u+w,g+w file.txt
-```
-
-### `cp <source> <destination>`
-Copy files or directories.
-
-**Examples:**
-```bash
-cp file.txt backup.txt
-cp /home/user/doc.txt /secure/
-```
-
-### `mv <source> <destination>`
-Move or rename files.
-
-**Examples:**
-```bash
-mv oldname.txt newname.txt
-mv file.txt /secure/
 ```
 
 ### `tree [options] [path]`
@@ -365,6 +462,36 @@ unzip backup.zip -j -o flat/
 ### `zipinfo <archive.zip>`
 List ZIP archive contents.
 
+### `tar [options] [files...]`
+Create and extract tar archives (basic implementation).
+
+**Note:** This is a simplified tar implementation for demonstration. For production use, consider using system tar for full POSIX compliance.
+
+**Operations:**
+- `-c` - Create a new archive
+- `-x` - Extract files from archive
+- `-t` - List contents of archive
+
+**Options:**
+- `-f ARCHIVE` - Specify archive file
+- `-v` - Verbose mode (show file names as processed)
+- `--help` - Show help message
+
+**Examples:**
+```bash
+tar -cf archive.tar file1.txt file2.txt    # Create archive
+tar -cvf archive.tar *.txt                 # Create with verbose
+tar -xf archive.tar                        # Extract archive
+tar -xvf archive.tar                       # Extract with verbose
+tar -tf archive.tar                        # List contents
+```
+
+**Features:**
+- Simple binary format for file storage
+- Preserves file names and content
+- Recursive directory support (skips directories with warning)
+- Verbose mode shows progress
+
 **Examples:**
 ```bash
 zipinfo backup.zip
@@ -435,6 +562,54 @@ tail -f app.log | less   # View followed log with pager
 
 Connect commands to create powerful data processing pipelines. See the [Pipes](#pipes) section below for detailed documentation.
 
+## Text Processing Commands
+
+### `tee [options] [file...]`
+Read from standard input and write to standard output and files.
+
+**Options:**
+- `-a, --append` - Append to files instead of overwriting
+- `--help` - Show help
+
+**Examples:**
+```bash
+echo "log entry" | tee log.txt        # Write to file and screen
+ls -la | tee file-list.txt            # Save directory listing
+echo "data" | tee file1.txt file2.txt # Write to multiple files
+cat input | tee -a log.txt            # Append to log
+ps aux | tee proc-list.txt | grep python  # Branch pipeline
+```
+
+**Features:**
+- Works with pipes to "T" data flow
+- Can write to multiple files simultaneously
+- Useful for logging while monitoring output
+- Supports virtual filesystem paths
+
+### `diff [options] FILE1 FILE2`
+Compare files line by line.
+
+**Options:**
+- `-u, --unified` - Unified diff format (default context: 3 lines)
+- `-q, --brief` - Report only whether files differ
+- `-i, --ignore-case` - Case-insensitive comparison
+- `-w, --ignore-all-space` - Ignore whitespace differences
+- `--help` - Show help
+
+**Examples:**
+```bash
+diff file1.txt file2.txt              # Compare two files
+diff -u old.txt new.txt               # Unified format
+diff -q file1 file2                   # Quick check
+diff -i case1.txt case2.txt           # Ignore case
+diff /secure/doc1 /secure/doc2        # Compare encrypted files
+```
+
+**Output Format:**
+- Unified format shows `+` for additions, `-` for deletions
+- Context lines help identify change locations
+- Exit code 0 if identical, 1 if different
+
 ## Encrypted Storage Commands
 
 ### `mount <path> [password]`
@@ -469,6 +644,73 @@ Virtual Filesystem Mounts:
 ```
 
 ## System Information Commands
+
+### `hostname`
+Display the system hostname.
+
+**Examples:**
+```bash
+hostname              # Show hostname
+```
+
+**Notes:**
+- Uses gethostname() system call
+- Shows the current system hostname
+
+### `uptime`
+Display system uptime and load average.
+
+**Options:**
+- `-p`, `--pretty` - Show uptime in pretty format
+- `-s`, `--since` - Show system boot time
+- `--help` - Show help
+
+**Examples:**
+```bash
+uptime                # Standard format with load
+uptime -p             # "up 2 days, 3 hours"
+uptime -s             # "2025-01-15 08:30:15"
+```
+
+**Sample Output:**
+```
+ 14:23:15 up 2 days, 3:45,  1 user,  load average: 0.15, 0.25, 0.20
+```
+
+**Notes:**
+- Reads from /proc/uptime and /proc/loadavg
+- Shows system uptime and 1, 5, 15 minute load averages
+
+### `free [options]`
+Display memory usage information.
+
+**Options:**
+- `-h`, `--human` - Human-readable format (K, M, G)
+- `-b`, `--bytes` - Show in bytes
+- `-k`, `--kilo` - Show in kilobytes (default)
+- `-m`, `--mega` - Show in megabytes
+- `-g`, `--giga` - Show in gigabytes
+- `--help` - Show help
+
+**Examples:**
+```bash
+free                  # Show in KB
+free -h               # Human-readable (1.5Gi, 234Mi)
+free -m               # Show in MB
+free -g               # Show in GB
+```
+
+**Sample Output:**
+```
+              total        used        free      shared  buff/cache   available
+Mem:       16384000     8192000     4096000           0     4096000    12288000
+Swap:       8192000     1024000     7168000
+```
+
+**Notes:**
+- Reads from /proc/meminfo
+- Shows memory and swap usage
+- Calculates used, free, buff/cache, and available
 
 ### `sysinfo`
 Show comprehensive system information.
@@ -641,6 +883,31 @@ Note: Usage is instantaneous snapshot from /proc/stat
 
 ## Process Management
 
+### `ps [options]`
+Display process status information.
+
+**Shows:**
+- Process ID (PID)
+- Process state
+- Command/program name
+- Parent process ID (PPID) with `-f`
+- User ID with `-f`
+
+**Options:**
+- `-a, --all` - Show processes from all users
+- `-f, --full` - Full format listing with PPID and USER
+- `aux` - All processes with details (combines -a and full format)
+- `--help` - Show help message
+
+**Examples:**
+```bash
+ps               # Show user's processes
+ps -a            # Show all users' processes  
+ps -f            # Full format with PPID and USER
+ps aux           # All processes, full details
+ps -a -f         # Combined options
+```
+
 ### `top`
 Display running processes (Linux only).
 
@@ -671,6 +938,29 @@ kill 1234 5678 9012
 ```
 
 ## Network Commands
+
+### `curl [options] URL`
+Transfer data from or to a server (basic HTTP GET).
+
+**Note:** This is a simplified curl implementation for demonstration. For production use, it's recommended to use system curl or libcurl for full HTTP protocol support.
+
+**Options:**
+- `-s, --silent` - Silent mode (no progress or error info)
+- `-o, --output FILE` - Write output to FILE instead of stdout
+- `--help` - Show help message
+
+**Examples:**
+```bash
+curl http://example.com                    # Fetch URL (shows mock response)
+curl -o output.html http://example.com     # Save to file
+curl -s http://api.example.com/data        # Silent mode
+```
+
+**Current Limitations:**
+- Only produces mock HTTP responses
+- Does not actually perform network requests
+- Demonstrates command-line interface and file I/O patterns
+- For real HTTP requests, use system curl
 
 ### `ping <host> [count]`
 Ping a host (requires `CAP_NET_RAW` capability).
@@ -715,6 +1005,87 @@ python /secure/tools/analyze.py
 **Available Modules:**
 - `math`, `json`, `re`, `hashlib`, `time`
 - `collections`, `binascii`, `struct`
+
+## Security & Hashing Commands
+
+### `sha256sum [options] [file...]`
+Compute and verify SHA-256 checksums.
+
+**Options:**
+- `-c, --check FILE` - Verify checksums from FILE
+- `-b, --binary` - Read files in binary mode
+- `--quiet` - Suppress OK messages when checking
+- `--status` - Don't output anything, status code shows success
+- `--help` - Show help
+
+**Examples:**
+```bash
+sha256sum file.txt                    # Compute hash
+sha256sum file1 file2 file3           # Multiple files
+cat data | sha256sum                  # From stdin
+sha256sum * > checksums.txt           # Save checksums
+sha256sum -c checksums.txt            # Verify checksums
+```
+
+**Output Format:**
+```
+<hash>  <filename>
+```
+
+**Features:**
+- SHA-256 cryptographic hash function
+- Compatible with GNU coreutils sha256sum
+- Checksum verification with status reporting
+- Works with virtual filesystem
+
+### `md5sum [options] [file...]`
+Compute and verify MD5 message digests.
+
+**Options:**
+- `-c, --check FILE` - Verify checksums from FILE
+- `-b, --binary` - Read files in binary mode
+- `--quiet` - Suppress OK messages when checking
+- `--status` - Don't output anything, status code shows success
+- `--help` - Show help
+
+**Examples:**
+```bash
+md5sum file.txt                       # Compute hash
+md5sum *.tar.gz                       # Hash archives
+cat data | md5sum                     # From stdin
+md5sum * > MD5SUMS                    # Save checksums
+md5sum -c MD5SUMS                     # Verify checksums
+```
+
+**Output Format:**
+```
+<hash>  <filename>
+```
+
+**Note:** MD5 is faster but less secure than SHA-256. Use SHA-256 for security-critical applications.
+
+### `base64 [options] [file]`
+Encode or decode Base64 data.
+
+**Options:**
+- `-d, --decode` - Decode data
+- `-i, --ignore-garbage` - Ignore non-alphabet characters when decoding
+- `--help` - Show help
+
+**Examples:**
+```bash
+base64 file.bin                       # Encode file
+echo "Hello World" | base64           # Encode string
+base64 encoded.txt -d                 # Decode file
+echo "SGVsbG8gV29ybGQ=" | base64 -d   # Decode string
+base64 image.png > image.b64          # Encode binary file
+```
+
+**Features:**
+- RFC 4648 Base64 encoding/decoding
+- Binary-safe data handling
+- Pipeline compatible
+- Useful for embedding binary data in text
 
 ## Shell Commands
 
